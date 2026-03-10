@@ -1,0 +1,22 @@
+{
+  "name": "seo-geo-consultant",
+  "description": "Senior SEO & GEO consultant skill for Claude Code. Audits, strategizes, and implements technical SEO, content optimization, structured data, and AI search visibility for SaaS and web applications.",
+  "version": "1.0.0",
+  "author": {
+    "name": "andreash"
+  },
+  "repository": "https://github.com/AndreasH96/seo-geo-consultant",
+  "license": "MIT",
+  "keywords": [
+    "seo",
+    "geo",
+    "generative-engine-optimization",
+    "search-optimization",
+    "structured-data",
+    "json-ld",
+    "schema-markup",
+    "ai-search",
+    "nextjs",
+    "react"
+  ]
+}
