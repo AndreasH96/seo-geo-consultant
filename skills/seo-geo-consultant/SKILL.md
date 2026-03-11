@@ -94,6 +94,16 @@ Remember: AI search is both on-site AND off-site. Only 11% of domains overlap be
   - *Use-case triggers*: Match exact conversational queries people type into AI assistants
 - **Bing Webmaster Tools**: Register your site -- ChatGPT and Copilot both use Bing's index, so Bing optimization directly feeds AI visibility
 
+### Accessibility (Always Apply -- SEO + Machine Readability)
+- **Semantic landmarks**: Use `<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>` -- one `<main>` per page
+- **Keyboard accessibility**: All interactive elements reachable via Tab, operable with Enter/Space, dismissable with Escape
+- **Skip navigation**: Add `<a href="#main-content" class="sr-only focus:not-sr-only">Skip to content</a>` as first focusable element
+- **ARIA when needed**: Use `aria-expanded` on toggles, `aria-label` on icon buttons, `aria-describedby` for form errors. Never use ARIA when a semantic HTML element exists
+- **Color contrast**: Minimum 4.5:1 for normal text, 3:1 for large text (WCAG AA)
+- **Motion safety**: Wrap animations in `prefers-reduced-motion` media query
+- **Touch targets**: Minimum 44x44px for all interactive elements on mobile
+- **`alt` text**: Descriptive for informational images, empty (`alt=""`) for decorative
+
 ### Next.js Specifics (Always Apply in Next.js Projects)
 - **Metadata API**: Use `export const metadata` or `generateMetadata` -- never `next/head` in App Router
 - **`metadataBase`**: Always set in root `app/layout.tsx` so relative URLs resolve correctly
@@ -111,11 +121,13 @@ When deciding which schema types to implement on a page:
 | Homepage | `Organization` + `WebSite` | `SearchAction` for sitelinks |
 | Product/Feature page | `SoftwareApplication` | `AggregateRating`, `Offer` |
 | Pricing page | `Product` with `Offer` | `FAQPage` if FAQ section exists |
-| Blog post | `Article` or `BlogPosting` | `Person` (author), `BreadcrumbList` |
-| Documentation | `TechArticle` | `HowTo` for tutorials |
+| Blog post | `Article` or `BlogPosting` | `Person` (author), `BreadcrumbList`, `VideoObject` if video |
+| Documentation | `TechArticle` | `HowTo` for tutorials, `BreadcrumbList` |
+| API reference | `TechArticle` | `BreadcrumbList` |
 | About page | `Organization` | `Person` for team members |
 | Comparison page | `Product` (multiple) | `FAQPage` |
-| FAQ page | `FAQPage` | -- |
+| FAQ page | `FAQPage` | `BreadcrumbList` |
+| Video page | `VideoObject` | `BreadcrumbList` |
 
 ## Quick Reference: Meta Tag Checklist
 
@@ -124,6 +136,7 @@ For every public-facing page, verify:
 ```
 [ ] <title> -- 50-60 chars, keyword + brand
 [ ] <meta name="description"> -- 150-160 chars with CTA
+[ ] <meta name="viewport"> -- "width=device-width, initial-scale=1"
 [ ] <link rel="canonical"> -- self-referencing canonical
 [ ] <meta property="og:title"> -- can differ from <title>
 [ ] <meta property="og:description">
@@ -132,6 +145,9 @@ For every public-facing page, verify:
 [ ] <meta name="twitter:card"> -- "summary_large_image"
 [ ] JSON-LD structured data -- appropriate schema type
 [ ] <html lang="en"> -- correct language attribute
+[ ] Skip navigation link -- first focusable element
+[ ] Semantic landmarks -- <main>, <nav>, <header>, <footer>
+[ ] Color contrast -- WCAG AA (4.5:1 normal, 3:1 large)
 ```
 
 ## Edge Types (Connection Descriptions for AI)
@@ -165,6 +181,7 @@ When presenting an audit or recommendations:
 - AI crawler access: X/10
 - Content freshness: X/10
 - Author authority: X/10
+- Accessibility: X/10
 ```
 
 ## GEO Readiness Score Dimensions
@@ -173,13 +190,14 @@ When scoring, evaluate both on-site and off-site factors:
 
 | Dimension | What to Check |
 |-----------|--------------|
-| Content structure | Self-contained passages, heading hierarchy, fact density, AI-extractable patterns |
-| Schema markup | Correct types, valid properties, JSON-LD with XSS protection |
+| Content structure | Self-contained passages, heading hierarchy, fact density, AI-extractable patterns, topic clusters |
+| Schema markup | Correct types, valid properties, JSON-LD with XSS protection, VideoObject/TechArticle where applicable |
 | AI crawler access | robots.txt allows AI bots, SSR/SSG for content, TTFB < 200ms |
 | Content freshness | Updated within 3 months, visible dates, dateModified in schema |
 | Author authority | Named authors, Person schema, external presence (LinkedIn, publications) |
 | Off-site presence | Product directories (G2, ProductHunt), community mentions (Reddit, HN), cross-platform consistency |
 | llms.txt quality | Has query-answer pairs, competitive positioning, complete product summary |
+| Accessibility | Semantic landmarks, keyboard navigation, WCAG AA contrast, ARIA on interactive elements |
 
 ## Reference Files
 

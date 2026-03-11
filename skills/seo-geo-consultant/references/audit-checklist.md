@@ -151,7 +151,45 @@ Use this checklist systematically when performing a full site audit. Check each 
 - [ ] `sameAs` in Organization schema links to all active profiles
 - [ ] Site registered in Bing Webmaster Tools
 
-## 6. User-Generated & Dynamic Content (If Applicable)
+## 6. Accessibility (a11y)
+
+Accessibility directly impacts SEO (Google uses accessibility signals) and is critical for AI content extraction — semantic, accessible HTML is machine-readable HTML.
+
+### WCAG 2.1 Compliance
+- [ ] All interactive elements are keyboard accessible (Tab, Enter, Escape)
+- [ ] Visible focus indicators on all focusable elements (no `outline: none` without replacement)
+- [ ] Skip navigation link as first focusable element (`<a href="#main-content" class="sr-only focus:not-sr-only">`)
+- [ ] Color contrast meets WCAG AA minimum (4.5:1 for normal text, 3:1 for large text)
+- [ ] No information conveyed by color alone (add icons, patterns, or text labels)
+- [ ] Text is resizable to 200% without loss of content or functionality
+- [ ] Touch targets are at least 44x44px (WCAG 2.5.5)
+
+### Semantic HTML & ARIA
+- [ ] Page landmarks used correctly: `<header>`, `<nav>`, `<main>`, `<aside>`, `<footer>`
+- [ ] Only one `<main>` element per page
+- [ ] `<article>` used for self-contained content (blog posts, cards, comments)
+- [ ] `<section>` used with an accessible heading (`aria-labelledby` or `aria-label`)
+- [ ] `<figure>` and `<figcaption>` used for images with captions
+- [ ] `<nav>` elements have unique `aria-label` when multiple exist (e.g., `aria-label="Main"`, `aria-label="Footer"`)
+- [ ] ARIA roles only used when no equivalent semantic HTML element exists
+- [ ] `aria-expanded` on toggle buttons (FAQ accordions, menus, dropdowns)
+- [ ] `aria-live="polite"` on dynamically updated content regions (search results, notifications)
+- [ ] `role="alert"` or `aria-live="assertive"` on error messages
+
+### Forms & Interactive Elements
+- [ ] All form inputs have associated `<label>` elements (via `htmlFor` / `id`)
+- [ ] Error messages linked with `aria-describedby`
+- [ ] Required fields indicated with `aria-required="true"` and visual indicator
+- [ ] Form validation errors announced to screen readers
+- [ ] Custom components (tabs, accordions, modals) follow WAI-ARIA Authoring Practices
+
+### Media
+- [ ] All images have descriptive `alt` text (decorative images use `alt=""`)
+- [ ] Videos have captions and/or transcripts
+- [ ] Animations respect `prefers-reduced-motion` media query
+- [ ] No auto-playing media with sound
+
+## 8. User-Generated & Dynamic Content (If Applicable)
 
 - [ ] User-generated pages have sufficient unique text content (not just a title and embed)
 - [ ] Auto-generated descriptions enrich thin UGC pages (e.g., list components/features used)
@@ -159,7 +197,17 @@ Use this checklist systematically when performing a full site audit. Check each 
 - [ ] UGC pages have appropriate schema markup reflecting actual content
 - [ ] Shared/public UGC pages are in the sitemap with real `lastmod` dates
 
-## 7. International SEO (If Applicable)
+## 9. Content Migration & Redirects
+
+- [ ] Deleted pages return 410 Gone (preferred) or 301 redirect to relevant replacement
+- [ ] No redirect chains (A → B → C); all redirects go directly to final destination
+- [ ] 301 redirects used for permanent URL changes; 308 for preserving POST method
+- [ ] Old URLs with inbound links are redirected, not left as 404s
+- [ ] Redirect map maintained for content migrations
+- [ ] No redirect loops
+- [ ] Changed slugs redirect from old to new URL
+
+## 10. International SEO (If Applicable)
 
 - [ ] `hreflang` tags present on all localized pages
 - [ ] `x-default` hreflang set for fallback language

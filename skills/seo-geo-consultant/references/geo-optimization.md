@@ -7,10 +7,13 @@
 4. [E-E-A-T for GEO](#eeat-for-geo)
 5. [AI Crawler Management](#ai-crawler-management)
 6. [SaaS-Specific GEO Strategy](#saas-geo)
-7. [Content Freshness Strategy](#freshness)
-8. [llms.txt Implementation](#llms-txt)
-9. [Measuring GEO Success](#measurement)
-10. [Platform Differences](#platform-differences)
+7. [Internal Linking & Topic Cluster Strategy](#internal-linking)
+8. [Content Freshness Strategy](#freshness)
+9. [llms.txt Implementation](#llms-txt)
+10. [Off-Site GEO Strategy](#off-site-geo)
+11. [International GEO Strategy](#international-geo)
+12. [Measuring GEO Success](#measurement)
+13. [Platform Differences](#platform-differences)
 
 ---
 
@@ -242,6 +245,59 @@ Optimize for multiple platforms -- there's only 11% overlap between domains cite
 
 ---
 
+## Internal Linking & Topic Cluster Strategy <a name="internal-linking"></a>
+
+### The Pillar-Cluster Model
+
+Organize content into topic clusters that signal topical authority to both search engines and AI systems. AI platforms prioritize sites that demonstrate comprehensive coverage of a subject.
+
+**Structure:**
+```
+Pillar Page (broad, comprehensive -- 3000+ words)
+├── Cluster Page 1 (specific subtopic -- 1500+ words)
+├── Cluster Page 2 (specific subtopic -- 1500+ words)
+├── Cluster Page 3 (specific subtopic -- 1500+ words)
+└── Cluster Page 4 (specific subtopic -- 1500+ words)
+```
+
+**Example for a data platform SaaS:**
+```
+Pillar: "Complete Guide to Data Orchestration"
+├── "Apache Airflow vs Prefect vs Dagster"
+├── "How to Build Your First Data Pipeline"
+├── "Data Orchestration Best Practices for 2026"
+└── "Monitoring and Alerting for Data Pipelines"
+```
+
+### Internal Linking Rules
+
+1. **Every pillar links to all its cluster pages** and vice versa
+2. **Cluster pages link to each other** within the same topic
+3. **Use descriptive anchor text** -- "learn how to build data pipelines" not "click here"
+4. **Link density**: 3-5 internal links per 1000 words is optimal
+5. **First link wins**: Google values the first anchor text for a given target URL, so make it descriptive
+6. **Contextual placement**: Links within body content carry more weight than nav/sidebar/footer links
+7. **3-click rule**: Every page reachable within 3 clicks from homepage
+
+### Hub Pages for AI Discovery
+
+AI systems favor authoritative hub pages that aggregate resources on a topic. Create:
+
+- **"What is [category]?"** pages -- definitional hubs that link to detailed sub-pages
+- **Resource directories** -- curated lists of tools, frameworks, or approaches in your domain
+- **Glossary pages** -- terminology hubs with links to detailed explanations
+- **Comparison hubs** -- "[Category] tools compared" with links to individual comparison pages
+
+### Internal Link Audit Checklist
+
+- No orphan pages (pages with zero inbound internal links)
+- No broken internal links (404 targets)
+- Important pages have the most inbound internal links
+- Anchor text is varied but descriptive (not all identical)
+- New content immediately linked from existing relevant pages
+
+---
+
 ## Content Freshness Strategy <a name="freshness"></a>
 
 ### The 3-Month Citation Cliff
@@ -369,6 +425,43 @@ AI systems cross-reference multiple sources. Use consistent:
 - Feature lists and statistics
 - Positioning and comparisons
 - Social profile links (fill `sameAs` in Organization schema)
+
+---
+
+## International GEO Strategy <a name="international-geo"></a>
+
+### Multi-Language Content for AI Search
+
+AI systems serve responses in the user's language. If you only publish in English, you're invisible to non-English AI queries -- even if your product serves global markets.
+
+### Localization Priorities
+
+1. **Translate high-citation content first**: comparison pages, category-defining content, FAQ pages
+2. **Human translation over machine translation**: AI systems can detect low-quality machine translations and deprioritize them. Use professional translators for cornerstone content
+3. **Machine translation + human review**: Acceptable for documentation, blog posts, and less critical pages. Use DeepL or Google Translate, then have a native speaker review
+4. **Locale-specific content**: Don't just translate -- localize. Reference local competitors, local pricing, local case studies, and region-specific statistics
+
+### Technical Requirements
+
+- **hreflang tags**: Required on every localized page (see nextjs-implementation.md)
+- **Locale-specific sitemaps**: Each locale gets its own sitemap entries with `alternates.languages`
+- **Schema markup per locale**: `inLanguage` property on Article/BlogPosting schema must match content language
+- **llms.txt per locale**: Consider `/en/llms.txt`, `/de/llms.txt` for major target languages
+
+### Content Freshness Across Locales
+
+- Update translated content when source content changes (stale translations hurt GEO)
+- Track `dateModified` per locale, not just source language
+- Quarterly refresh applies to all language versions, not just English
+
+### AI Platform Language Coverage
+
+| Platform | Multi-Language Support | Notes |
+|----------|----------------------|-------|
+| **Google AI Overviews** | Strong | Indexes content in 40+ languages |
+| **ChatGPT** | Strong | Responds in user's language, cites local sources |
+| **Perplexity** | Moderate | English-dominant but growing |
+| **Bing Copilot** | Strong | Leverages Bing's multilingual index |
 
 ---
 

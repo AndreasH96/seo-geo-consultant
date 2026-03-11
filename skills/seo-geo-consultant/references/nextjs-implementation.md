@@ -10,8 +10,11 @@ Production-ready code patterns for implementing SEO in Next.js App Router projec
 5. [Open Graph & Twitter Cards](#og-twitter)
 6. [Dynamic OG Images](#dynamic-og)
 7. [Core Web Vitals](#cwv)
-8. [Canonical URLs](#canonical)
-9. [International SEO](#i18n)
+8. [Mobile & Responsive Design](#mobile)
+9. [Redirects & Content Migration](#redirects)
+10. [Performance Monitoring](#monitoring)
+11. [Canonical URLs](#canonical)
+12. [International SEO](#i18n)
 
 ---
 
@@ -435,7 +438,369 @@ export default function Page() {
 
 ---
 
-## 8. Canonical URLs <a name="canonical"></a>
+## 8. Mobile & Responsive Design <a name="mobile"></a>
+
+### Viewport Configuration
+
+Next.js sets the viewport meta tag automatically, but you can customize it:
+
+```tsx
+// app/layout.tsx
+import type { Viewport } from 'next'
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,        // allow zoom for accessibility (never set to 1)
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#0a0a0a' },
+  ],
+}
+```
+
+### Touch Target Sizing
+
+```css
+/* Minimum 44x44px for all interactive elements (WCAG 2.5.5) */
+button, a, input, select, textarea {
+  min-height: 44px;
+  min-width: 44px;
+}
+
+/* For inline links in body text, increase line-height instead */
+article a {
+  min-height: auto;
+  min-width: auto;
+  padding-block: 4px;      /* increase tap area without layout shift */
+}
+```
+
+### Responsive Images
+
+```tsx
+// Hero image: full-width on mobile, constrained on desktop
+<Image
+  src="/hero.jpg"
+  alt="Descriptive alt text"
+  width={1200}
+  height={600}
+  priority
+  sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1200px"
+  className="w-full h-auto"
+/>
+
+// Card image: responsive grid
+<Image
+  src="/card.jpg"
+  alt="Card description"
+  width={400}
+  height={300}
+  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+/>
+```
+
+### Mobile Navigation Pattern
+
+```tsx
+// components/MobileNav.tsx
+'use client'
+import { useState } from 'react'
+
+export function MobileNav() {
+  const [isOpen, setIsOpen] = useState(false)
+
+  return (
+    <>
+      <button
+        onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-controls="mobile-menu"
+        aria-label={isOpen ? 'Close menu' : 'Open menu'}
+        className="md:hidden min-h-[44px] min-w-[44px]"
+      >
+        {/* hamburger icon */}
+      </button>
+      <nav
+        id="mobile-menu"
+        aria-label="Mobile navigation"
+        className={`${isOpen ? 'block' : 'hidden'} md:hidden`}
+        role="navigation"
+      >
+        {/* nav links */}
+      </nav>
+    </>
+  )
+}
+```
+
+### Accessible FAQ Accordion
+
+```tsx
+// components/Accordion.tsx -- keyboard accessible, SEO-friendly
+'use client'
+import { useState } from 'react'
+
+interface AccordionItem {
+  question: string
+  answer: string
+}
+
+export function Accordion({ items }: { items: AccordionItem[] }) {
+  const [openIndex, setOpenIndex] = useState<number | null>(null)
+
+  return (
+    <div role="region" aria-label="Frequently Asked Questions">
+      {items.map((item, i) => (
+        <div key={i}>
+          <h3>
+            <button
+              aria-expanded={openIndex === i}
+              aria-controls={`faq-panel-${i}`}
+              id={`faq-heading-${i}`}
+              onClick={() => setOpenIndex(openIndex === i ? null : i)}
+              onKeyDown={(e) => {
+                if (e.key === 'ArrowDown') {
+                  e.preventDefault()
+                  const next = document.getElementById(`faq-heading-${i + 1}`)
+                  next?.focus()
+                } else if (e.key === 'ArrowUp') {
+                  e.preventDefault()
+                  const prev = document.getElementById(`faq-heading-${i - 1}`)
+                  prev?.focus()
+                }
+              }}
+              className="w-full text-left min-h-[44px] p-4"
+            >
+              {item.question}
+            </button>
+          </h3>
+          <div
+            id={`faq-panel-${i}`}
+            role="region"
+            aria-labelledby={`faq-heading-${i}`}
+            hidden={openIndex !== i}
+          >
+            <p className="p-4">{item.answer}</p>
+          </div>
+        </div>
+      ))}
+    </div>
+  )
+}
+```
+
+### Skip Navigation
+
+```tsx
+// app/layout.tsx -- add as first element inside <body>
+<a
+  href="#main-content"
+  className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 focus:z-50 focus:px-4 focus:py-2 focus:bg-white focus:text-black focus:rounded"
+>
+  Skip to main content
+</a>
+{/* ... nav, header ... */}
+<main id="main-content">
+  {children}
+</main>
+```
+
+### Motion Safety
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+```
+
+---
+
+## 9. Redirects & Content Migration <a name="redirects"></a>
+
+### Next.js Redirects Configuration
+
+```ts
+// next.config.ts
+import type { NextConfig } from 'next'
+
+const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // Permanent redirect (301) -- for changed URLs
+      {
+        source: '/old-slug',
+        destination: '/new-slug',
+        permanent: true,
+      },
+      // Wildcard redirect -- for restructured sections
+      {
+        source: '/blog/category/:slug',
+        destination: '/blog/:slug',
+        permanent: true,
+      },
+      // Regex redirect -- for pattern-based migrations
+      {
+        source: '/posts/:slug(\\d{4}-\\d{2}-.*)',
+        destination: '/blog/:slug',
+        permanent: true,
+      },
+    ]
+  },
+}
+
+export default nextConfig
+```
+
+### Middleware-Based Redirects (Dynamic)
+
+```ts
+// middleware.ts (add to existing middleware)
+const REDIRECT_MAP: Record<string, string> = {
+  '/old-pricing': '/pricing',
+  '/features': '/product',
+}
+
+export function middleware(request: NextRequest) {
+  const redirect = REDIRECT_MAP[request.nextUrl.pathname]
+  if (redirect) {
+    return NextResponse.redirect(new URL(redirect, request.url), 301)
+  }
+}
+```
+
+### Custom 404 and 410 Pages
+
+```tsx
+// app/not-found.tsx -- handles 404s
+export default function NotFound() {
+  return (
+    <main>
+      <h1>Page not found</h1>
+      <p>The page you're looking for doesn't exist or has been moved.</p>
+      <a href="/">Go to homepage</a>
+    </main>
+  )
+}
+```
+
+```tsx
+// For 410 Gone (permanently deleted content), return from a Server Component:
+import { notFound } from 'next/navigation'
+
+export default async function Page({ params }: Props) {
+  const { slug } = await params
+  const post = await getPost(slug)
+
+  if (post?.deleted) {
+    // Return 410 Gone via custom response
+    return new Response('This content has been permanently removed.', { status: 410 })
+  }
+  if (!post) notFound()
+
+  return <article>{/* content */}</article>
+}
+```
+
+---
+
+## 10. Performance Monitoring <a name="monitoring"></a>
+
+### Core Web Vitals Reporting
+
+```tsx
+// app/layout.tsx -- report CWV to analytics
+import { Analytics } from '@/components/Analytics'
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        {children}
+        <Analytics />
+      </body>
+    </html>
+  )
+}
+```
+
+```tsx
+// components/Analytics.tsx
+'use client'
+import { useReportWebVitals } from 'next/web-vitals'
+
+export function Analytics() {
+  useReportWebVitals((metric) => {
+    // Send to your analytics endpoint
+    const body = JSON.stringify({
+      name: metric.name,       // CLS, FID, FCP, INP, LCP, TTFB
+      value: metric.value,
+      rating: metric.rating,   // 'good', 'needs-improvement', 'poor'
+      id: metric.id,
+      page: window.location.pathname,
+    })
+
+    // Use sendBeacon for reliability (fires even on page unload)
+    if (navigator.sendBeacon) {
+      navigator.sendBeacon('/api/analytics', body)
+    }
+  })
+
+  return null
+}
+```
+
+### SEO Validation Checklist (CI/Build Time)
+
+```ts
+// scripts/validate-seo.ts -- run in CI to catch regressions
+import { readFileSync, existsSync } from 'fs'
+
+const checks = [
+  { file: 'public/robots.txt', test: (c: string) => c.includes('Sitemap:'), msg: 'robots.txt must reference sitemap' },
+  { file: 'public/robots.txt', test: (c: string) => c.includes('GPTBot'), msg: 'robots.txt should allow GPTBot' },
+  { file: 'app/layout.tsx', test: (c: string) => c.includes('metadataBase'), msg: 'Root layout must set metadataBase' },
+  { file: 'app/sitemap.ts', test: (_: string) => true, msg: 'sitemap.ts must exist' },
+]
+
+let failed = false
+for (const check of checks) {
+  if (!existsSync(check.file)) {
+    console.error(`FAIL: ${check.msg} (${check.file} not found)`)
+    failed = true
+    continue
+  }
+  const content = readFileSync(check.file, 'utf-8')
+  if (!check.test(content)) {
+    console.error(`FAIL: ${check.msg}`)
+    failed = true
+  }
+}
+
+if (failed) process.exit(1)
+console.log('All SEO checks passed.')
+```
+
+### Recommended Monitoring Tools
+
+| Tool | Purpose | Cost |
+|------|---------|------|
+| **Google Search Console** | Index coverage, CWV, search performance | Free |
+| **Bing Webmaster Tools** | Bing index (feeds ChatGPT/Copilot) | Free |
+| **PageSpeed Insights** | Lab + field CWV data | Free |
+| **Google Lighthouse CI** | Automated CWV regression testing in CI | Free |
+| **Sentry** | Client-side error monitoring + CWV | Free tier |
+| **Peec AI** | Share of Model tracking across AI platforms | Paid |
+| **Profound** | AI crawler log analysis | Paid |
+
+---
+
+## 11. Canonical URLs <a name="canonical"></a>
 
 ### Per-Page Canonical
 
@@ -468,7 +833,7 @@ export const metadata: Metadata = {
 
 ---
 
-## 9. International SEO <a name="i18n"></a>
+## 12. International SEO <a name="i18n"></a>
 
 ### Folder Structure
 

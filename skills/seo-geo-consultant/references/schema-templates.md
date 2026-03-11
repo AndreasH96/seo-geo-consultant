@@ -14,7 +14,9 @@ Install type safety: `npm install schema-dts`
 7. [BreadcrumbList](#breadcrumb)
 8. [Person (Author)](#person)
 9. [HowTo (Tutorial)](#howto)
-10. [Combining Multiple Schemas](#combining)
+10. [VideoObject](#video)
+11. [TechArticle](#techarticle)
+12. [Combining Multiple Schemas](#combining)
 
 ---
 
@@ -343,7 +345,107 @@ const howToSchema: WithContext<HowTo> = {
 
 ---
 
-## 10. Combining Multiple Schemas <a name="combining"></a>
+## 10. VideoObject <a name="video"></a>
+
+Use on: Pages with embedded videos. Google AI Overviews and Perplexity both index and cite video content.
+
+```tsx
+import type { VideoObject, WithContext } from 'schema-dts'
+
+function createVideoSchema(video: {
+  title: string
+  description: string
+  thumbnailUrl: string
+  uploadDate: string
+  duration: string     // ISO 8601 duration, e.g., 'PT5M30S'
+  embedUrl: string
+  contentUrl?: string
+}): WithContext<VideoObject> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: video.title,
+    description: video.description,
+    thumbnailUrl: video.thumbnailUrl,
+    uploadDate: video.uploadDate,
+    duration: video.duration,
+    embedUrl: video.embedUrl,
+    contentUrl: video.contentUrl,
+    publisher: {
+      '@type': 'Organization',
+      name: 'YourBrand',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://yourdomain.com/logo.png',
+      },
+    },
+  }
+}
+
+// Usage:
+const videoSchema = createVideoSchema({
+  title: 'How to Build a Data Pipeline in 5 Minutes',
+  description: 'Step-by-step walkthrough of creating your first pipeline with YourProduct.',
+  thumbnailUrl: 'https://yourdomain.com/videos/pipeline-thumb.jpg',
+  uploadDate: '2026-01-15',
+  duration: 'PT5M30S',
+  embedUrl: 'https://youtube.com/embed/abc123',
+})
+```
+
+---
+
+## 11. TechArticle <a name="techarticle"></a>
+
+Use on: Technical documentation, API references, integration guides. Signals deeper technical content vs general articles.
+
+```tsx
+import type { TechArticle, WithContext } from 'schema-dts'
+
+function createTechArticleSchema(doc: {
+  title: string
+  description: string
+  slug: string
+  author: { name: string; url: string }
+  publishedAt: string
+  updatedAt: string
+  dependencies?: string     // e.g., 'Node.js 18+, npm 9+'
+  proficiencyLevel?: string // 'Beginner' | 'Expert'
+}): WithContext<TechArticle> {
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    headline: doc.title,
+    description: doc.description,
+    url: `https://yourdomain.com/docs/${doc.slug}`,
+    datePublished: doc.publishedAt,
+    dateModified: doc.updatedAt,
+    author: {
+      '@type': 'Person',
+      name: doc.author.name,
+      url: doc.author.url,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: 'YourBrand',
+      logo: {
+        '@type': 'ImageObject',
+        url: 'https://yourdomain.com/logo.png',
+      },
+    },
+    dependencies: doc.dependencies,
+    proficiencyLevel: doc.proficiencyLevel,
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://yourdomain.com/docs/${doc.slug}`,
+    },
+  }
+}
+```
+
+---
+
+## 12. Combining Multiple Schemas <a name="combining"></a>
 
 Most pages should have 2-3 schemas. Use the JsonLd component for each:
 
@@ -378,8 +480,10 @@ export default async function BlogPost({ params }: Props) {
 | Homepage | Organization | WebSite | -- |
 | Product page | SoftwareApplication | BreadcrumbList | FAQPage (if FAQ exists) |
 | Pricing page | Product (per plan) | FAQPage | BreadcrumbList |
-| Blog post | BlogPosting | BreadcrumbList | -- |
-| Docs / Tutorial | HowTo or TechArticle | BreadcrumbList | -- |
+| Blog post | BlogPosting | BreadcrumbList | VideoObject (if video) |
+| Docs / Tutorial | TechArticle | BreadcrumbList | HowTo (if step-by-step) |
+| API reference | TechArticle | BreadcrumbList | -- |
 | Author page | Person | BreadcrumbList | -- |
 | FAQ page | FAQPage | BreadcrumbList | -- |
 | Comparison page | Product (multiple) | FAQPage | BreadcrumbList |
+| Video page | VideoObject | BreadcrumbList | -- |
